@@ -6,7 +6,7 @@ import ExpenseDetails from "./components/ExpenseDetails";
 import Layout from "./Layout/Layout";
 import LoginPage from "./pages/LoginPage";
 import PrivateRoutes from "./auth/PrivateRoutes";
-import ExpenseItemPage from "./pages/ExpenseItemPage";
+import ExpenseItemsPage from "./pages/ExpenseItemsPage";
 
 function App() {
   const route = createBrowserRouter([
@@ -14,13 +14,13 @@ function App() {
       path: "/",
       element: (
         <PrivateRoutes>
-          <Layout />
+        <Layout />
         </PrivateRoutes>
       ),
       children: [
         { path: "/", element: <Homepage /> },
         { path: "/add-expense", element: <AddExpensepage /> },
-        { path: "/expense-items",element:<ExpenseItemPage/>},
+        { path: '/expense-items',element:<ExpenseItemsPage/>},
         { path: "/expenseDetails/:id", element: <ExpenseDetails /> },
       ],
     },

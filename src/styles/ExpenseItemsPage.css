@@ -1,4 +1,4 @@
-.expense-items {
+.expense-items{
     width: 100%;
     min-height: 100vh;
     padding: 40px 4% 60px;
@@ -7,35 +7,36 @@
     color: #2b2a2a;
 }
 
-.expense-items.dark {
+.expense-items.dark{
     background-color: #1f2937;
     color: #ffffff;
 }
 
-.items-hader,
+.items-header,
 .items-grid,
-.item-message,
-.pagination {
+.items-message,
+.pagination{
     width: 100%;
     max-width: 1200px;
     margin-left: auto;
     margin-right: auto;
 }
 
-.items-header {
+.items-header{
     margin-bottom: 30px;
     text-align: center;
 }
 
-.items-header p{
+.items-header p {
     margin-bottom: 8px;
     color: #5a7acd;
     font-size: 13px;
+    font-weight: 700;
     letter-spacing: 2px;
 }
 
 .items-header h1 {
-    columns: #2b2a2a;
+    color: #2b2a2a;
     font-size: 34px;
 }
 
@@ -57,45 +58,45 @@
     gap: 22px;
 }
 
-.item-card {
+.item-card{
     min-height: 210px;
     padding: 22px;
     border: 1px solid #e5e7eb;
     border-radius: 14px;
-    background-color: #fff;
-    box-shadow: 0 8px 22px rgba(43, 42, 42, 0.08)
+    background: #fff;
+    box-shadow: 0 8px 22px rgba(43, 42, 42, 0.08);
 }
 
-.item-card-top {
+.item-card-top{
     display: flex;
     justify-content: space-between;
-    align-items: center;
+    align-self: center;
     gap: 12px;
     margin-bottom: 20px;
 }
 
-.item-card-top span {
+.item-card-top span{
     padding: 5px 10px;
     border-radius: 20px;
-    background-color: #fdf1e4;
-    color: #915b1e;
+    background: #fdf1e4;
+    color: #9a5b1e;
     font-size: 12px;
     font-weight: 700;
     text-transform: capitalize;
 }
 
-.item-card-top strong{
+.item-card-top strong {
     color: #5a7acd;
     font-size: 20px;
 }
 
 .item-card h2 {
-    margin-bottom: 10px;
+    margin-top: 10px;
     color: #2b2a2a;
     font-size: 20px;
 }
 
-.item-card p{
+.item-card p {
     color: #6b7280;
     font-size: 14px;
     line-height: 1.6;
@@ -107,17 +108,17 @@
 }
 
 .expense-items.dark .item-card h2,
-.expense-items.dark .item-card p{
+.expense-items.dark .item-card p {
     color: #ffffff;
 }
 
-.item-message{
+.items-message {
     padding: 30px;
     color: #5a7acd;
     text-align: center;
 }
 
-.item-error {
+.items-error {
     color: #d80000;
 }
 
@@ -133,7 +134,7 @@
     padding: 9px 16px;
     border: none;
     border-radius: 6px;
-    background-color: #5a7acd;
+    background: #517acd;
     color: #fff;
     cursor: pointer;
 }
@@ -147,3 +148,30 @@
     color: #2b2a2a;
     font-weight: 600;
 }
+
+
+/* Dark theme category badge */
+.expense-items.dark .item-card-top span {
+  background-color: #4b5563;
+  color: #f3f4f6;
+}
+
+/* Dark theme loading message */
+.expense-items.dark .items-message {
+  color: #ffffff;
+}
+
+/* Dark theme pagination disabled button */
+.expense-items.dark .pagination button:disabled {
+  background-color: #4b5563;
+  color: #d1d5db;
+}
+
+/* Smooth theme change */
+.expense-items,
+.item-card,
+.pagination button {
+  transition: background-color 0.3s, color 0.3s;
+}
+
+

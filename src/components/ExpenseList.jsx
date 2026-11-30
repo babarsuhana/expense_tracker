@@ -1,40 +1,40 @@
 import { useEffect, useState } from "react";
 import "../styles/ExpenseList.css";
 import ConfirmationModal from "./ConfirmationModal";
-import EditModel from "./EditModel";
+import EditModal from "./EditModal";
 import { useNavigate } from "react-router-dom";
 import { useTheme } from "../context/ThemeContext";
 
-function ExpenseList() {
-  const { theme } = useTheme()
+export default function ExpenseList() {
+  const { theme } = useTheme();
   const [expenses, setExpenses] = useState([]);
-  const [deleteExpense, setDeleteExpense] = useState(null);
   const [filter, setFilter] = useState("all");
   const [searchTerm, setSearchTerm] = useState("");
-  const [openModel, setOpenModel] = useState(null);
+  const [deleteExpense, setDeleteExpense] = useState(null);
+  const [openModel, setOpenModel] = useState(false);
   const [editId, setEditId] = useState(null);
   const navigate = useNavigate();
 
   const loadExpenses = () => {
-    const savedExpense = JSON.parse(localStorage.getItem("expense") || "[]");
-    setExpenses(savedExpense);
+    const savedExpenses = JSON.parse(localStorage.getItem("expenses") || "[]");
+    setExpenses(savedExpenses);
   };
 
   useEffect(() => {
-    //safe: we only read lovcalstorage on mount
-    //eslint-disable-next-line react-hooks/set-state-in-effect
+    // Safe: we only read localStorage on amount
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadExpenses();
   }, []);
-
   const totalAmount = expenses.reduce(
     (sum, item) => sum + Number(item.amount),
     0,
   );
-
-  //Filterd expenses
+  //Filtered expenses
   const filteredExpenses = expenses.filter((item) => {
     const matchesCategory = filter === "all" || item.category === filter;
-    const matchesSearch = item.description.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesSearch = item.description
+      .toLowerCase()
+      .includes(searchTerm.toLowerCase());
     return matchesCategory && matchesSearch;
   });
 
@@ -47,13 +47,12 @@ function ExpenseList() {
     setSearchTerm(e.target.value);
   };
 
-  //Delete expense
   const handleDelete = (id) => {
-    const updateExpenses = expenses.filter((item) => item.id !== id);
+    const updatedExpenses = expenses.filter((item) => item.id !== id);
 
-    localStorage.setItem("expense", JSON.stringify(updateExpenses));
+    localStorage.setItem("expenses", JSON.stringify(updatedExpenses));
 
-    setExpenses(updateExpenses);
+    setExpenses(updatedExpenses);
     setDeleteExpense(null);
   };
 
@@ -61,8 +60,7 @@ function ExpenseList() {
     setEditId(id);
     setOpenModel(true);
   };
-
-  //Read More handler
+  //Read more handler
   const handleReadMore = (id) => {
     navigate(`/expenseDetails/${id}`);
   };
@@ -72,23 +70,26 @@ function ExpenseList() {
       <div className={`ExpenseList ${theme}`}>
         <div className="list-search">
           <div>
-            <h1>your expense</h1>
+            <h1>Your expenses</h1>
             <p className="list-help">
-              search,edits, or remove an expense below .
+              Search, edit, or remove an expense below.
             </p>
           </div>
+
           <div>
             <select value={filter} onChange={handleFilterChange}>
               <option value="all">All categories</option>
               <option value="food">Food</option>
-              <option value="travl">Travel</option>
+              <option value="Transportation">Travel</option>
+              <option value="education">Education</option>
               <option value="shopping">Shopping</option>
+              <option value="phoneBill">Phone Bill</option>
               <option value="entertainment">Entertainment</option>
             </select>
 
             <input
               type="search"
-              placeholder="Search expense..."
+              placeholder="Search expenses..."
               value={searchTerm}
               onChange={handleSearchChange}
             />
@@ -102,7 +103,7 @@ function ExpenseList() {
               <th>Description</th>
               <th>Date</th>
               <th>Category</th>
-              <th>Actions</th>
+              <th>Action</th>
             </tr>
           </thead>
 
@@ -124,12 +125,11 @@ function ExpenseList() {
                     </button>
 
                     <button
-                      onClick={() => editHandler(expense.id)}
                       className="btn-edit"
+                      onClick={() => editHandler(expense.id)}
                     >
                       Edit
                     </button>
-
                     <button
                       className="btn-readmore"
                       onClick={() => handleReadMore(expense.id)}
@@ -141,30 +141,30 @@ function ExpenseList() {
               ))
             ) : (
               <tr>
-                <td colSpan={7} className="no-data">
-                  No result Found
+                <td colSpan="7" className="no-data">
+                  No Expenses found
                 </td>
               </tr>
             )}
 
             <tr className="expense-total">
-              <td colSpan={5}>Total:{totalAmount} </td>
+              <td colSpan="7">Total Amount: {totalAmount}</td>
             </tr>
           </tbody>
         </table>
       </div>
       {deleteExpense !== null && (
         <ConfirmationModal
-          title="delete Expense"
-          message={"Are you sure want to delete this expense"}
+          title="Delete Expense"
+          message={"Are you sure you want to delete this expense "}
           confirmText="Delete"
-          cancelText="Cancel"
+          cancleText="Cancle"
           onCancel={() => setDeleteExpense(null)}
           onConfirm={() => handleDelete(deleteExpense.id)}
         />
       )}
       {openModel && editId !== null && (
-        <EditModel
+        <EditModal
           editId={editId}
           onClose={() => setOpenModel(false)}
           onUpdate={loadExpenses}
@@ -173,4 +173,3 @@ function ExpenseList() {
     </>
   );
 }
-export default ExpenseList;

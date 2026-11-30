@@ -1,14 +1,12 @@
 import { Navigate } from "react-router-dom";
 
-
 function PrivateRoutes({ children }) {
-    const isloggedIn = localStorage.getItem("user");
+    const isLoggedIn = localStorage.getItem("user");
 
-    if (!isloggedIn) {
-        return <Navigate to="/login" replace/>
+    if (!isLoggedIn) {
+        return <Navigate to="/login" replace />
     }
-
-    return children;
+  return children;
 }
 
-export default PrivateRoutes; 
+export default PrivateRoutes;

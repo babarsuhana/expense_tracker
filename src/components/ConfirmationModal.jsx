@@ -1,32 +1,38 @@
+
 import "../styles/ConfirmationModal.css";
+import { useTheme } from "../context/ThemeContext";
 
 function ConfirmationModal({
   title = "Confirm Action",
   message,
   confirmText = "Confirm",
-  cancelText = "Cancel",
+  cancleText = "Cancle",
   onConfirm,
   onCancel,
 }) {
+  const { theme } = useTheme();
+
   return (
-    <div className="confirmation-overly" onClick={oncancel}>
+    <div className="confirmation-overlay" onClick={onCancel}>
       <div
-        className="conformation-modal"
+        className={`confirmation-modal ${theme}`}
         role="dialog"
         aria-modal="true"
+        aria-labelledby="confirmation-title"
         onClick={(event) => event.stopPropagation()}
       >
-        <h2 id="conformation-title">{title}</h2>
+        <h2 id="confirmation-title">{title}</h2>
         <p>{message}</p>
 
-        <div className="confirmatin-buttons">
+        <div className="confirmation-buttons">
           <button
             type="button"
-            className="confirmation-cancel"
+            className="confirmation-cancle"
             onClick={onCancel}
           >
-            {cancelText}
+            {cancleText}
           </button>
+
           <button
             type="button"
             className="confirmation-delete"

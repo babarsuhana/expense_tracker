@@ -1,9 +1,12 @@
+/* Main navbar */
+
 .main-container
 {
-     background-color: #5a6bcd;
-     width: 100%;
+    background-color: #5a6bcd;
+    width: 100%;
 }
 
+/* Navbar layout */
 .nav-container
 {
     width: 1000px;
@@ -14,15 +17,17 @@
     align-items: center;
 }
 
+/* App title*/
 .nav-container h1
 {
-    color: #ffffff;
+    color:#ffffff;
     font-size: 26px;
     font-weight: 600;
     margin: 0;
 }
 
-.nav-link 
+/*  Nav links wrapper */
+.nav-link
 {
     display: flex;
     align-items: center;
@@ -48,13 +53,13 @@
     transition: all 0.3s ease;
 }
 
-
 .links:hover
 {
     background-color: #feb05d;
     color: #2B2A2A;
 }
 
+/* Right sied button */
 .nav-actions
 {
     display: flex;
@@ -62,6 +67,7 @@
     gap: 12px;
 }
 
+/* Theme button */
 .theme-toggle
 {
     width: 36px;
@@ -79,10 +85,11 @@
 
 .theme-toggle:hover
 {
-    color: #feb05d;
+    color:#feb05d;
     transform: scale(1.1);
 }
 
+/*Logout button */
 .logout-btn
 {
     background-color: #feb05d;
@@ -92,13 +99,12 @@
 
 .logout-btn:hover
 {
-    background-color: white;
+    background-color: antiquewhite;
     color: #2B2A2A;
-
 }
 
-/* Active route */
-.links.active{
+/*  Active route */
+.links.active {
     background-color: #FEB05D;
     color: #2B2A2A;
 }
