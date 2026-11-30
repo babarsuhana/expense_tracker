@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import "../styles/EditModal.css";
 import { useTheme } from "../context/ThemeContext";
+import { toast } from "react-toastify";
 
 function EditModal({ editId, onClose, onUpdate }) {
   const { theme } = useTheme();
@@ -39,6 +40,7 @@ function EditModal({ editId, onClose, onUpdate }) {
     e.preventDefault();
 
     const expenses = JSON.parse(localStorage.getItem("expenses") || "[]");
+    toast.success("Edited successFully");
 
     const updatedExpenses = expenses.map((item) =>
       String(item.id) === String(editId) ? formData : item

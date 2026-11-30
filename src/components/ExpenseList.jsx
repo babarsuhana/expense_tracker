@@ -4,6 +4,7 @@ import ConfirmationModal from "./ConfirmationModal";
 import EditModal from "./EditModal";
 import { useNavigate } from "react-router-dom";
 import { useTheme } from "../context/ThemeContext";
+import { toast } from "react-toastify";
 
 export default function ExpenseList() {
   const { theme } = useTheme();
@@ -51,6 +52,7 @@ export default function ExpenseList() {
     const updatedExpenses = expenses.filter((item) => item.id !== id);
 
     localStorage.setItem("expenses", JSON.stringify(updatedExpenses));
+    toast.success("Deleted successFully");
 
     setExpenses(updatedExpenses);
     setDeleteExpense(null);
