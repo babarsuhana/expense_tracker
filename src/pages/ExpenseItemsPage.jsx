@@ -1,15 +1,53 @@
 import { useEffect, useState } from "react";
 import "../styles/ExpenseItemsPage.css";
 import { useTheme } from "../context/ThemeContext";
+import { FaPlus, FaXmark } from "react-icons/fa6";
 
 const API_URL = "https://dummyjson.com/products";
 const ITEMS_PER_PAGE = 6;
+
+const initialFormData = {
+  amount: "",
+  type: "",
+  title: "",
+  description: "",
+};
+
+const validateForm = ({ amount, type, title }) => {
+  const errors = {};
+  const numericaAmount = Number(amount);
+
+  if (!amount || !Number.isFinite(numericaAmount) || numericaAmount <= 0) {
+    errors.amount = "Enter an amount greater than zero.";
+  }
+  if (!type) {
+    errors.type = "Select a type.";
+  }
+  if (!title.trim()) {
+    errors.title = "Enter a title.";
+  }
+
+  return errors;
+};
 
 export default function ExpenseItemsPage() {
   const { theme } = useTheme();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
+  const [isAddFormOpen, setIsAddFormOpen] = useState(false);
+  const [formData, setFormData] = useState(initialFormData);
+  const [formErrors, setFormErrors] = useState({});
+
+  const openAddForm = () => {
+    setIsAddFormOpen(true);
+  };
+
+  const closeAddForm = () => {
+    setIsAddFormOpen(false);
+    setFormData(initialFormData);
+    setFormErrors({});
+  };
 
   const fetchProducts = async () => {
     try {
@@ -26,6 +64,54 @@ export default function ExpenseItemsPage() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleChange = (event) => {
+    const { name, value } = event.target;
+    setFormData((currentData) => ({ ...currentData, [name]: value }));
+    setFormErrors((currentErrors) => ({ ...currentErrors, [name]: "" }));
+  };
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    const validationErrors = validateForm(formData);
+    setFormErrors(validationErrors);
+
+    if (Object.keys(validationErrors).length > 0) {
+      return;
+    }
+
+    try {
+      const response = await fetch(`${API_URL}/add`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          title: formData.title.trim(),
+          price: Number(formData.amount),
+          category: formData.type,
+          description: formData.description.trim(),
+        }),
+
+        
+      });
+
+      if (!response.ok) {
+          throw new Error("Could not save expense Item. Please try again.");
+          
+        }
+
+        const newProduct = await response.json();
+        setProducts((currentProduct) => [newProduct, ...currentProduct]);
+        setCurrentPage(1);
+        setFormData(initialFormData);
+        setFormErrors({});
+        setIsAddFormOpen(false);
+    }catch (requesterror) {
+      console.log(requesterror);
+    }
+
+    
   };
 
   useEffect(() => {
@@ -47,10 +133,141 @@ export default function ExpenseItemsPage() {
   return (
     <main className={`expense-items ${theme}`}>
       <header className="items-header">
-        <h1>Expense Items</h1>
-        <span>Browse items and their prices from the API.</span>
+        <div className="items-heading">
+          <h1>Expense Items</h1>
+          <span>Browse items and their prices from the API.</span>
+        </div>
+        <button
+          className="add-item-button"
+          aria-label="Add expense item"
+          onClick={openAddForm}
+        >
+          <FaPlus aria-hidden="true" />
+          <span>Add item</span>
+        </button>
       </header>
 
+      {isAddFormOpen && (
+        <div className="item-form-overlay">
+          <section
+            className="item-form-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="item-form-title"
+          >
+            <div className="item-form-heading">
+              <div>
+                <span className="item-form-eyebrow"> NEW ENTRY</span>
+                <h2 id="item-form-title">Add expense item</h2>
+                <p>Enter the details for the item you want to track.</p>
+              </div>
+              <button
+                className="close-item-form"
+                aria-label="Close form"
+                onClick={closeAddForm}
+              >
+                <FaXmark aria-hidden="true" />
+              </button>
+            </div>
+
+            <form className="item-form" onSubmit={handleSubmit}>
+              <label htmlFor="item-amount">Amount</label>
+              <div className="amount-input">
+                <span aria-hidden="true">$</span>
+                <input
+                  id="item-amount"
+                  name="amount"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  placeholder="0.00"
+                  value={formData.amount}
+                  onChange={handleChange}
+                  aria-invalid={Boolean(formErrors.amount)}
+                  aria-describedby={
+                    formErrors.amount ? "item-amount-error" : undefined
+                  }
+                />
+              </div>
+
+              {formErrors.amount && (
+                <span className="item-form-error" id="item-amount-error">
+                  {formErrors.amount}
+                </span>
+              )}
+              <label htmlFor="item-type">Type</label>
+              <select
+                id="item-type"
+                name="type"
+                value={formData.type}
+                onChange={handleChange}
+                aria-invalid={Boolean(formErrors.type)}
+                aria-describedby={
+                  formErrors.type ? "item-type-error" : undefined
+                }
+              >
+                <option value="" disabled>
+                  Select a type
+                </option>
+                <option value="food">Food</option>
+                <option value="shopping">Shopping</option>
+                <option value="Transportation">Transportation</option>
+                <option value="utilities">Utilities</option>
+                <option value="other">Other</option>
+              </select>
+
+              {formErrors.type && (
+                <span className="item-form-error" id="item-type-error">
+                  {formErrors.type}
+                </span>
+              )}
+
+              <label htmlFor="item-title">Title</label>
+              <input
+                id="item-title"
+                name="title"
+                type="text"
+                placeholder="e.g. weekly groceries"
+                value={formData.title}
+                onChange={handleChange}
+                aria-invalid={Boolean(formErrors.title)}
+                aria-describedby={
+                  formErrors.title ? "item-title-error" : undefined
+                }
+              />
+              {formErrors.title && (
+                <span className="item-form-error" id="item-title-error">
+                  {formErrors.title}
+                </span>
+              )}
+
+              <label htmlFor="item-description">Description</label>
+              <textarea
+                id="item-description"
+                name="description"
+                rows="4"
+                placeholder="Add a few details about this expense..."
+                value={formData.description}
+                onChange={handleChange}
+              />
+
+              <div className="item-form-actions">
+                <button
+                  type="button"
+                  className="cancel-item-button"
+                  onClick={closeAddForm}
+                >
+                  Cancel
+                </button>
+
+                <button type="submit" className="save-item-button">
+                  Save item
+                </button>
+              </div>
+            </form>
+          </section>
+        </div>
+      )}
       {loading && <p className="items-message">Loading items...</p>}
 
       {!loading && (
@@ -87,11 +304,8 @@ export default function ExpenseItemsPage() {
           >
             Next
           </button>
-          
         </div>
-        
       )}
-     
     </main>
   );
 }
