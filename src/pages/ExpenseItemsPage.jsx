@@ -1,7 +1,9 @@
+
 import { useEffect, useState } from "react";
 import "../styles/ExpenseItemsPage.css";
 import { useTheme } from "../context/ThemeContext";
 import { FaPlus, FaXmark } from "react-icons/fa6";
+import SimpleBackdrop from "../components/SimpleBackdrop";
 
 const API_URL = "https://dummyjson.com/products";
 const ITEMS_PER_PAGE = 6;
@@ -11,6 +13,7 @@ const initialFormData = {
   type: "",
   title: "",
   description: "",
+  image: "",
 };
 
 const validateForm = ({ amount, type, title }) => {
@@ -20,9 +23,11 @@ const validateForm = ({ amount, type, title }) => {
   if (!amount || !Number.isFinite(numericaAmount) || numericaAmount <= 0) {
     errors.amount = "Enter an amount greater than zero.";
   }
+
   if (!type) {
     errors.type = "Select a type.";
   }
+
   if (!title.trim()) {
     errors.title = "Enter a title.";
   }
@@ -32,6 +37,7 @@ const validateForm = ({ amount, type, title }) => {
 
 export default function ExpenseItemsPage() {
   const { theme } = useTheme();
+
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
@@ -39,16 +45,19 @@ export default function ExpenseItemsPage() {
   const [formData, setFormData] = useState(initialFormData);
   const [formErrors, setFormErrors] = useState({});
 
+  // Open form
   const openAddForm = () => {
     setIsAddFormOpen(true);
   };
 
+  // Close form
   const closeAddForm = () => {
     setIsAddFormOpen(false);
     setFormData(initialFormData);
     setFormErrors({});
   };
 
+  // Fetch products from API
   const fetchProducts = async () => {
     try {
       const response = await fetch(API_URL);
@@ -58,7 +67,14 @@ export default function ExpenseItemsPage() {
       }
 
       const data = await response.json();
-      setProducts(data.products);
+
+      // API image is available in thumbnail
+      const updatedProducts = data.products.map((product) => ({
+        ...product,
+        image: product.thumbnail,
+      }));
+
+      setProducts(updatedProducts);
     } catch (fetchError) {
       console.log(fetchError.message);
     } finally {
@@ -66,19 +82,53 @@ export default function ExpenseItemsPage() {
     }
   };
 
+  // Handle input changes
   const handleChange = (event) => {
     const { name, value } = event.target;
-    setFormData((currentData) => ({ ...currentData, [name]: value }));
-    setFormErrors((currentErrors) => ({ ...currentErrors, [name]: "" }));
+
+    setFormData((currentData) => ({
+      ...currentData,
+      [name]: value,
+    }));
+
+    setFormErrors((currentErrors) => ({
+      ...currentErrors,
+      [name]: "",
+    }));
   };
+
+  // Handle image selection
+  const handleImagechange = (event) => {
+    const file = event.target.files[0];
+
+    if (!file) {
+      return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onloadend = () => {
+      setFormData((currentData) => ({
+        ...currentData,
+        image: reader.result,
+      }));
+    };
+
+    reader.readAsDataURL(file);
+  };
+
+  // Handle form submit
   const handleSubmit = async (event) => {
     event.preventDefault();
+
     const validationErrors = validateForm(formData);
     setFormErrors(validationErrors);
 
     if (Object.keys(validationErrors).length > 0) {
       return;
     }
+
+    setLoading(true);
 
     try {
       const response = await fetch(`${API_URL}/add`, {
@@ -92,220 +142,265 @@ export default function ExpenseItemsPage() {
           category: formData.type,
           description: formData.description.trim(),
         }),
-
-        
       });
 
       if (!response.ok) {
-          throw new Error("Could not save expense Item. Please try again.");
-          
-        }
+        throw new Error("Could not save expense item. Please try again.");
+      }
 
-        const newProduct = await response.json();
-        setProducts((currentProduct) => [newProduct, ...currentProduct]);
-        setCurrentPage(1);
-        setFormData(initialFormData);
-        setFormErrors({});
-        setIsAddFormOpen(false);
-    }catch (requesterror) {
-      console.log(requesterror);
+      const newProduct = await response.json();
+
+      // Add new product to the page
+      setProducts((currentProducts) => [
+        {
+          ...newProduct,
+          image: formData.image || newProduct.thumbnail || "",
+        },
+        ...currentProducts,
+      ]);
+
+      setCurrentPage(1);
+      setFormData(initialFormData);
+      setFormErrors({});
+      setIsAddFormOpen(false);
+    } catch (requestError) {
+      console.log(requestError.message);
+    } finally {
+      setLoading(false);
     }
-
-    
   };
 
+  // Load products when page opens
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchProducts();
   }, []);
 
+  // Pagination
   const totalPages = Math.ceil(products.length / ITEMS_PER_PAGE);
-  console.log(totalPages);
 
   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
-  console.log(startIndex);
 
   const visibleProducts = products.slice(
     startIndex,
-    startIndex + ITEMS_PER_PAGE,
+    startIndex + ITEMS_PER_PAGE
   );
 
   return (
-    <main className={`expense-items ${theme}`}>
-      <header className="items-header">
-        <div className="items-heading">
-          <h1>Expense Items</h1>
-          <span>Browse items and their prices from the API.</span>
-        </div>
-        <button
-          className="add-item-button"
-          aria-label="Add expense item"
-          onClick={openAddForm}
-        >
-          <FaPlus aria-hidden="true" />
-          <span>Add item</span>
-        </button>
-      </header>
+    <>
+      <SimpleBackdrop open={loading} />
 
-      {isAddFormOpen && (
-        <div className="item-form-overlay">
-          <section
-            className="item-form-dialog"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="item-form-title"
+      <main className={`expense-items ${theme}`}>
+        <header className="items-header">
+          <div className="items-heading">
+            <h1>Expense Items</h1>
+            <span>Browse items and their prices from the API.</span>
+          </div>
+
+          <button
+            className="add-item-button"
+            aria-label="Add expense item"
+            onClick={openAddForm}
           >
-            <div className="item-form-heading">
-              <div>
-                <span className="item-form-eyebrow"> NEW ENTRY</span>
-                <h2 id="item-form-title">Add expense item</h2>
-                <p>Enter the details for the item you want to track.</p>
-              </div>
-              <button
-                className="close-item-form"
-                aria-label="Close form"
-                onClick={closeAddForm}
-              >
-                <FaXmark aria-hidden="true" />
-              </button>
-            </div>
+            <FaPlus aria-hidden="true" />
+            <span>Add item</span>
+          </button>
+        </header>
 
-            <form className="item-form" onSubmit={handleSubmit}>
-              <label htmlFor="item-amount">Amount</label>
-              <div className="amount-input">
-                <span aria-hidden="true">$</span>
-                <input
-                  id="item-amount"
-                  name="amount"
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  placeholder="0.00"
-                  value={formData.amount}
-                  onChange={handleChange}
-                  aria-invalid={Boolean(formErrors.amount)}
-                  aria-describedby={
-                    formErrors.amount ? "item-amount-error" : undefined
-                  }
-                />
-              </div>
+        {/* Add Item Form */}
+        {isAddFormOpen && (
+          <div className="item-form-overlay">
+            <section
+              className="item-form-dialog"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="item-form-title"
+            >
+              <div className="item-form-heading">
+                <div>
+                  <span className="item-form-eyebrow">NEW ENTRY</span>
+                  <h2 id="item-form-title">Add expense item</h2>
+                  <p>Enter the details for the item you want to track.</p>
+                </div>
 
-              {formErrors.amount && (
-                <span className="item-form-error" id="item-amount-error">
-                  {formErrors.amount}
-                </span>
-              )}
-              <label htmlFor="item-type">Type</label>
-              <select
-                id="item-type"
-                name="type"
-                value={formData.type}
-                onChange={handleChange}
-                aria-invalid={Boolean(formErrors.type)}
-                aria-describedby={
-                  formErrors.type ? "item-type-error" : undefined
-                }
-              >
-                <option value="" disabled>
-                  Select a type
-                </option>
-                <option value="food">Food</option>
-                <option value="shopping">Shopping</option>
-                <option value="Transportation">Transportation</option>
-                <option value="utilities">Utilities</option>
-                <option value="other">Other</option>
-              </select>
-
-              {formErrors.type && (
-                <span className="item-form-error" id="item-type-error">
-                  {formErrors.type}
-                </span>
-              )}
-
-              <label htmlFor="item-title">Title</label>
-              <input
-                id="item-title"
-                name="title"
-                type="text"
-                placeholder="e.g. weekly groceries"
-                value={formData.title}
-                onChange={handleChange}
-                aria-invalid={Boolean(formErrors.title)}
-                aria-describedby={
-                  formErrors.title ? "item-title-error" : undefined
-                }
-              />
-              {formErrors.title && (
-                <span className="item-form-error" id="item-title-error">
-                  {formErrors.title}
-                </span>
-              )}
-
-              <label htmlFor="item-description">Description</label>
-              <textarea
-                id="item-description"
-                name="description"
-                rows="4"
-                placeholder="Add a few details about this expense..."
-                value={formData.description}
-                onChange={handleChange}
-              />
-
-              <div className="item-form-actions">
                 <button
-                  type="button"
-                  className="cancel-item-button"
+                  className="close-item-form"
+                  aria-label="Close form"
                   onClick={closeAddForm}
                 >
-                  Cancel
-                </button>
-
-                <button type="submit" className="save-item-button">
-                  Save item
+                  <FaXmark aria-hidden="true" />
                 </button>
               </div>
-            </form>
+
+              <form className="item-form" onSubmit={handleSubmit}>
+                <label htmlFor="item-amount">Amount</label>
+
+                <div className="amount-input">
+                  <span aria-hidden="true">$</span>
+
+                  <input
+                    id="item-amount"
+                    name="amount"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    placeholder="0.00"
+                    value={formData.amount}
+                    onChange={handleChange}
+                    aria-invalid={Boolean(formErrors.amount)}
+                  />
+                </div>
+
+                {formErrors.amount && (
+                  <span className="item-form-error">
+                    {formErrors.amount}
+                  </span>
+                )}
+
+                <label htmlFor="item-type">Type</label>
+
+                <select
+                  id="item-type"
+                  name="type"
+                  value={formData.type}
+                  onChange={handleChange}
+                  aria-invalid={Boolean(formErrors.type)}
+                >
+                  <option value="" disabled>
+                    Select a type
+                  </option>
+                  <option value="food">Food</option>
+                  <option value="shopping">Shopping</option>
+                  <option value="Transportation">Transportation</option>
+                  <option value="utilities">Utilities</option>
+                  <option value="other">Other</option>
+                </select>
+
+                {formErrors.type && (
+                  <span className="item-form-error">
+                    {formErrors.type}
+                  </span>
+                )}
+
+                <label htmlFor="item-title">Title</label>
+
+                <input
+                  id="item-title"
+                  name="title"
+                  type="text"
+                  placeholder="e.g. weekly groceries"
+                  value={formData.title}
+                  onChange={handleChange}
+                  aria-invalid={Boolean(formErrors.title)}
+                />
+
+                {formErrors.title && (
+                  <span className="item-form-error">
+                    {formErrors.title}
+                  </span>
+                )}
+
+                <label htmlFor="item-description">Description</label>
+
+                <textarea
+                  id="item-description"
+                  name="description"
+                  rows="4"
+                  placeholder="Add a few details about this expense..."
+                  value={formData.description}
+                  onChange={handleChange}
+                />
+
+                <label htmlFor="item-image">Image</label>
+
+                <input
+                  id="item-image"
+                  name="image"
+                  type="file"
+                  accept="image/*"
+                  onChange={handleImagechange}
+                />
+
+                {/* Image Preview */}
+                {formData.image && (
+                  <img
+                    className="image-preview"
+                    src={formData.image}
+                    alt="Selected expense item"
+                  />
+                )}
+
+                <div className="item-form-actions">
+                  <button
+                    type="button"
+                    className="cancel-item-button"
+                    onClick={closeAddForm}
+                  >
+                    Cancel
+                  </button>
+
+                  <button type="submit" className="save-item-button">
+                    Save item
+                  </button>
+                </div>
+              </form>
+            </section>
+          </div>
+        )}
+
+        {loading && (
+          <p className="items-message">Loading items...</p>
+        )}
+
+        {!loading && (
+          <section className="items-grid">
+            {visibleProducts.map((product) => (
+              <article className="item-card" key={product.id}>
+                {product.image && (
+                  <img
+                    className="item-card-image"
+                    src={product.image}
+                    alt={product.title}
+                  />
+                )}
+
+                <div className="item-card-top">
+                  <span>{product.category}</span>
+                  <strong>${product.price}</strong>
+                </div>
+
+                <h2>{product.title}</h2>
+                <p>{product.description}</p>
+              </article>
+            ))}
           </section>
-        </div>
-      )}
-      {loading && <p className="items-message">Loading items...</p>}
+        )}
 
-      {!loading && (
-        <section className="items-grid">
-          {visibleProducts.map((products) => (
-            <article className="item-card" key={products.id}>
-              <div className="item-card-top">
-                <span>{products.category}</span>
-                <strong>${products.price}</strong>
-              </div>
-              <h2>{products.title}</h2>
-              <p>{products.description}</p>
-            </article>
-          ))}
-        </section>
-      )}
+        {/* Pagination */}
+        {!loading && totalPages > 1 && (
+          <div className="pagination">
+            <button
+              type="button"
+              onClick={() => setCurrentPage((page) => page - 1)}
+              disabled={currentPage === 1}
+            >
+              Previous
+            </button>
 
-      {!loading && totalPages > 1 && (
-        <div className="pagination">
-          <button
-            type="button"
-            onClick={() => setCurrentPage((page) => page - 1)}
-            disabled={currentPage === 1}
-          >
-            Previous
-          </button>
-          <span>
-            page {currentPage} of {totalPages}
-          </span>
-          <button
-            type="button"
-            onClick={() => setCurrentPage((page) => page + 1)}
-            disabled={currentPage === totalPages}
-          >
-            Next
-          </button>
-        </div>
-      )}
-    </main>
+            <span>
+              page {currentPage} of {totalPages}
+            </span>
+
+            <button
+              type="button"
+              onClick={() => setCurrentPage((page) => page + 1)}
+              disabled={currentPage === totalPages}
+            >
+              Next
+            </button>
+          </div>
+        )}
+      </main>
+    </>
   );
 }
